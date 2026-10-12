@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitish-github.github.io/data/schemas/article.schema.json",
+  "title": "Article",
+  "description": "A static article or article returned by the SQLite API.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "slug",
+    "category_id",
+    "tags",
+    "summary",
+    "references",
+    "createdAt",
+    "updatedAt",
+    "contentBlocks"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category_id": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "string"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/articleReference"
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contentBlocks": {
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "Content blocks keyed by their numeric display order.",
+          "patternProperties": {
+            "^(0|[1-9][0-9]*)$": {
+              "$ref": "#/$defs/articleBlock"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "array",
+          "description": "Accepted for compatibility with the Python API payload model.",
+          "items": {
+            "$ref": "#/$defs/articleBlock"
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "articleReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "url"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "articleBlock": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "order",
+        "contents"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "Doc",
+            "Questions",
+            "quote",
+            "list",
+            "code"
+          ]
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/editorContent"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "editorContent": {
+      "type": "object",
+      "required": [
+        "id",
+        "editorType",
+        "contents"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "editorType": {
+          "enum": [
+            "custom",
+            "tiptap",
+            "lexical",
+            "markdown"
+          ]
+        },
+        "contents": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

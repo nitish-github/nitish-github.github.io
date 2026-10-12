@@ -92,11 +92,19 @@ export async function fetchCategoryArticles(category: CategoryId): Promise<Artic
 
 function parseMarkdownArticle(source: string, category: CategoryId, articleId: string): Article {
   const frontMatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
-  const parsedMetadata: unknown = frontMatter ? parseYaml(frontMatter[1]) : {}
+  const trailingMetadata = frontMatter
+    ? null
+    : source.match(/\r?\n---\r?\n([\s\S]*?)\r?\n---\s*$/)
+  const metadataBlock = frontMatter?.[1] ?? trailingMetadata?.[1]
+  const parsedMetadata: unknown = metadataBlock ? parseYaml(metadataBlock) : {}
   const metadata = parsedMetadata && typeof parsedMetadata === 'object' && !Array.isArray(parsedMetadata)
     ? parsedMetadata as Record<string, unknown>
     : {}
-  const markdown = frontMatter ? source.slice(frontMatter[0].length) : source
+  const markdown = frontMatter
+    ? source.slice(frontMatter[0].length)
+    : trailingMetadata
+      ? source.slice(0, source.length - trailingMetadata[0].length).trimEnd()
+      : source
   const references = Array.isArray(metadata.references)
     ? metadata.references.flatMap((reference: unknown) => {
       if (!reference || typeof reference !== 'object') return []

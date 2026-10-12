@@ -73,6 +73,13 @@ Available endpoints:
 - GET /api/articles/:category/:slug
 - POST /api/articles
 
+The shared contract for all Node and Python REST endpoints is
+[api/openapi.json](api/openapi.json). Use
+[public/data/schemas/article.schema.json](public/data/schemas/article.schema.json)
+to validate article JSON and
+[public/data/schemas/article-manifest.schema.json](public/data/schemas/article-manifest.schema.json)
+to validate `public/data/articles.json`.
+
 ## 5) Run the Python FastAPI backend
 
 An alternative Python backend with the same API routes and SQLite database is

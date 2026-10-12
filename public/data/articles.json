@@ -40,8 +40,96 @@
       "path": "AI",
       "format": "markdown",
       "articleIds": [
-        "ai-intro",
-        "ai-applications"
+        "ai-intro"
+      ],
+      "categories": [
+        {
+          "category_id": "AI-MACHINE-LEARNING",
+          "description": "Machine-learning approaches for learning from data",
+          "path": "AI/machine-learning",
+          "format": "markdown",
+          "articleIds": [],
+          "categories": [
+            {
+              "category_id": "AI-SUPERVISED",
+              "description": "Learning from labeled examples through regression and classification",
+              "path": "AI/machine-learning/supervised-learning",
+              "format": "markdown",
+              "articleIds": [
+                "regression",
+                "classification"
+              ]
+            },
+            {
+              "category_id": "AI-UNSUPERVISED",
+              "description": "Finding structure in data without supplied target labels",
+              "path": "AI/machine-learning/unsupervised-learning",
+              "format": "markdown",
+              "articleIds": [
+                "clustering",
+                "dimensionality-reduction",
+                "association-rules",
+                "density-estimation",
+                "anomaly-detection"
+              ]
+            },
+            {
+              "category_id": "AI-SEMI-SUPERVISED",
+              "description": "Combining a small labeled set with a larger unlabeled set",
+              "path": "AI/machine-learning/semi-supervised-learning",
+              "format": "markdown",
+              "articleIds": [
+                "semi-supervised-learning"
+              ]
+            },
+            {
+              "category_id": "AI-SELF-SUPERVISED",
+              "description": "Creating training signals from the data itself",
+              "path": "AI/machine-learning/self-supervised-learning",
+              "format": "markdown",
+              "articleIds": [
+                "self-supervised-learning"
+              ]
+            },
+            {
+              "category_id": "AI-REINFORCEMENT",
+              "description": "Learning decisions through interaction and reward",
+              "path": "AI/machine-learning/reinforcement-learning",
+              "format": "markdown",
+              "articleIds": [
+                "value-based",
+                "policy-based",
+                "actor-critic",
+                "modern-rl"
+              ]
+            },
+            {
+              "category_id": "AI-GENERATIVE",
+              "description": "Model families that learn to generate data",
+              "path": "AI/machine-learning/generative-machine-learning",
+              "format": "markdown",
+              "articleIds": [
+                "autoregressive-models",
+                "autoencoders",
+                "gans",
+                "diffusion-models",
+                "flow-based-models"
+              ]
+            },
+            {
+              "category_id": "AI-ENSEMBLE",
+              "description": "Combining models to improve predictions",
+              "path": "AI/machine-learning/ensemble-learning",
+              "format": "markdown",
+              "articleIds": [
+                "bagging",
+                "boosting",
+                "stacking",
+                "voting"
+              ]
+            }
+          ]
+        }
       ]
     }
   ]
