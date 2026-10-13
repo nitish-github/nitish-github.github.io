@@ -8,12 +8,15 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
 const dataDir = path.join(__dirname, 'data')
-fs.mkdirSync(dataDir, { recursive: true })
+const databasePath = process.env.SQLITE_DB_PATH
+  ? path.resolve(process.env.SQLITE_DB_PATH)
+  : path.join(dataDir, 'articles.db')
+fs.mkdirSync(path.dirname(databasePath), { recursive: true })
 
 const app = express()
 const port = Number(process.env.PORT || 3001)
 
-const db = new Database(path.join(dataDir, 'articles.db'))
+const db = new Database(databasePath)
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,

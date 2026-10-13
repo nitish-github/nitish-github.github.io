@@ -104,7 +104,29 @@ The build output is generated in:
 dist/
 ```
 
-## 7) Deploy to GitHub Pages
+## 7) Run end-to-end CRUD tests
+
+Install the project dependencies and Playwright's Chromium browser:
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+Playwright starts the Vite app and Node API for the test run. The API uses a
+new temporary SQLite database for each run and removes it when the run ends;
+the normal `api/data/articles.db` database is not used.
+
+```bash
+npm run test:e2e          # Headless browser
+npm run test:e2e:headed   # Visible browser window
+npm run test:e2e:ui       # Interactive Playwright Test UI
+```
+
+The CRUD test signs in with the local demo account, creates an article, checks
+that it can be read after a page reload, updates it, and deletes it.
+
+## 8) Deploy to GitHub Pages
 
 The project includes a Pages deployment workflow in:
 
@@ -114,7 +136,7 @@ The project includes a Pages deployment workflow in:
 
 Push to the main branch, or run the workflow manually from GitHub Actions.
 
-## 8) Firebase mode
+## 9) Firebase mode
 
 The code includes a Firebase-ready configuration in:
 
@@ -124,7 +146,7 @@ src/firebase/firebase.ts
 
 Replace the demo config with your real Firebase project values to enable the authenticated production write path.
 
-## 9) Useful commands
+## 10) Useful commands
 
 ```bash
 npm run dev

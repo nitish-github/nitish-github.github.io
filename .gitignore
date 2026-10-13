@@ -25,3 +25,5 @@ dist-ssr
 *.sw?
 
 *.db
+/playwright-report/
+/test-results/
