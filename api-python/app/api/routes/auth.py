@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.dependencies import require_user
-from app.db import get_db
+from app.db import get_db, load_query
 from app.models import LoginRequest, ThemePreference
 from app.services.auth import AuthenticatedUser, authenticate
 
@@ -14,7 +14,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 def get_preferences(connection: sqlite3.Connection, user_id: str) -> dict[str, str]:
     preference = connection.execute(
-        "SELECT theme FROM user_preferences WHERE user_id = ?", (user_id,)
+        load_query("preferences_get_theme.sql"), (user_id,)
     ).fetchone()
     return {"theme": preference["theme"] if preference else "light"}
 
@@ -50,7 +50,7 @@ def logout(
     user: Annotated[AuthenticatedUser, Depends(require_user)],
     connection: Annotated[sqlite3.Connection, Depends(get_db)],
 ) -> dict[str, bool]:
-    connection.execute("DELETE FROM sessions WHERE token = ?", (user.token,))
+    connection.execute(load_query("auth_delete_session.sql"), (user.token,))
     return {"success": True}
 
 
@@ -62,10 +62,7 @@ def save_preferences(
 ) -> dict[str, str]:
     theme = "dark" if payload.theme == "dark" else "light"
     connection.execute(
-        """
-        INSERT INTO user_preferences (user_id, theme) VALUES (?, ?)
-        ON CONFLICT(user_id) DO UPDATE SET theme = excluded.theme
-        """,
+        load_query("preferences_upsert.sql"),
         (user.id, theme),
     )
     return {"theme": theme}

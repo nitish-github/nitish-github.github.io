@@ -5,6 +5,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any
 
+from app.db import load_query
 from app.models import ArticlePayload
 
 
@@ -41,24 +42,16 @@ def list_articles(
 ) -> list[dict[str, Any]]:
     if owner_id is not None:
         rows = connection.execute(
-            "SELECT * FROM articles WHERE owner_id = ? ORDER BY updatedAt DESC",
+            load_query("articles_list_by_owner.sql"),
             (owner_id,),
         ).fetchall()
     elif category is not None:
         rows = connection.execute(
-            """
-            SELECT * FROM articles
-            WHERE EXISTS (
-                SELECT 1 FROM json_each(articles.category_id) WHERE value = ?
-            )
-            ORDER BY updatedAt DESC
-            """,
+            load_query("articles_list_by_category.sql"),
             (category,),
         ).fetchall()
     else:
-        rows = connection.execute(
-            "SELECT * FROM articles ORDER BY updatedAt DESC"
-        ).fetchall()
+        rows = connection.execute(load_query("articles_list_all.sql")).fetchall()
     return [normalize_article(row) for row in rows]
 
 
@@ -66,12 +59,7 @@ def get_article(
     connection: sqlite3.Connection, category: str, slug: str
 ) -> dict[str, Any] | None:
     row = connection.execute(
-        """
-        SELECT * FROM articles
-        WHERE EXISTS (
-            SELECT 1 FROM json_each(articles.category_id) WHERE value = ?
-        ) AND slug = ?
-        """,
+        load_query("articles_get_by_category_and_slug.sql"),
         (category, slug),
     ).fetchone()
     return normalize_article(row) if row else None
@@ -87,7 +75,7 @@ def save_article(
     title = payload.title or "Untitled article"
     slug = build_slug(title, identifier)
     existing = connection.execute(
-        "SELECT id, owner_id, createdAt FROM articles WHERE id = ?", (identifier,)
+        load_query("articles_get_by_id.sql"), (identifier,)
     ).fetchone()
     if existing and existing["owner_id"] != owner_id:
         return {"error": "Article belongs to another user"}, 403
@@ -108,22 +96,12 @@ def save_article(
     )
     if existing:
         connection.execute(
-            """
-            UPDATE articles
-            SET title = ?, slug = ?, category_id = ?, tags = ?, summary = ?,
-                "references" = ?, updatedAt = ?, contentBlocks = ?, owner_id = ?
-            WHERE id = ? AND owner_id = ?
-            """,
+            load_query("articles_update_owned.sql"),
             (*values, owner_id, identifier, owner_id),
         )
     else:
         connection.execute(
-            """
-            INSERT INTO articles
-                (id, owner_id, title, slug, category_id, tags, summary,
-                 "references", createdAt, updatedAt, contentBlocks)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
+            load_query("articles_insert.sql"),
             (
                 identifier,
                 owner_id,
@@ -159,7 +137,7 @@ def delete_article(
     connection: sqlite3.Connection, article_id: str, owner_id: str
 ) -> bool:
     cursor = connection.execute(
-        "DELETE FROM articles WHERE id = ? AND owner_id = ?",
+        load_query("articles_delete_owned.sql"),
         (article_id, owner_id),
     )
     return cursor.rowcount > 0

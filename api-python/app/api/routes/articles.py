@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.api.dependencies import require_user
-from app.db import get_db
+from app.db import get_db, load_query
 from app.models import ArticlePayload
 from app.services.articles import (
     delete_article,
@@ -23,7 +23,9 @@ router = APIRouter(tags=["articles"])
 def categories(
     connection: Annotated[sqlite3.Connection, Depends(get_db)],
 ) -> dict[str, list[str]]:
-    rows = connection.execute("SELECT category_id FROM articles").fetchall()
+    rows = connection.execute(
+        load_query("articles_list_categories.sql")
+    ).fetchall()
     names = {
         category for row in rows for category in json.loads(row["category_id"])
     }

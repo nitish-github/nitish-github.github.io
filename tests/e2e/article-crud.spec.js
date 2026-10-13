@@ -1,11 +1,31 @@
 import { expect, test } from '@playwright/test'
+import { editorTypes } from './article-crud.data'
 
-test('creates, reads, updates, and deletes an article in SQLite', async ({ page, request }) => {
+const fillEditorContent = async (page, editorType, content) => {
+  if (editorType === 'custom') {
+    await page.getByPlaceholder('Start writing here...').fill(content)
+    return
+  }
+
+  if (editorType === 'markdown') {
+    await page.locator('.CodeMirror').click()
+    await page.keyboard.insertText(content)
+    return
+  }
+
+  const editor = editorType === 'tiptap'
+    ? page.locator('.ProseMirror')
+    : page.locator('[contenteditable="true"]')
+  await editor.fill(content)
+}
+
+const runArticleCrud = async (page, request, editorType, label) => {
   const uniqueId = Date.now().toString()
   const category = `playwright-${uniqueId}`
   const originalTitle = `Playwright CRUD ${uniqueId}`
   const updatedTitle = `Updated Playwright CRUD ${uniqueId}`
   const updatedSummary = `Updated summary ${uniqueId}`
+  const editorContent = `Content from the ${label} editor ${uniqueId}`
 
   await page.goto('/')
   await page.getByRole('button', { name: 'Open account menu' }).click()
@@ -22,10 +42,11 @@ test('creates, reads, updates, and deletes an article in SQLite', async ({ page,
 
   await page.getByRole('button', { name: 'New article' }).click()
   await page.getByLabel('Editor').click()
-  await page.getByRole('option', { name: 'Custom' }).click()
+  await page.getByRole('option', { name: label }).click()
   await page.getByLabel('Category ID').fill(category)
   await page.getByLabel('Title').fill(originalTitle)
   await page.getByLabel('Summary').fill('Initial summary')
+  await fillEditorContent(page, editorType, editorContent)
 
   const createResponse = page.waitForResponse((response) =>
     response.url().endsWith('/api/articles') && response.request().method() === 'POST',
@@ -35,6 +56,8 @@ test('creates, reads, updates, and deletes an article in SQLite', async ({ page,
   expect(createdResponse.status()).toBe(201)
   const createdArticle = await createdResponse.json()
   expect(createdArticle.title).toBe(originalTitle)
+  expect(createdArticle.contentBlocks[0].contents[0].editorType).toBe(editorType)
+  expect(JSON.stringify(createdArticle.contentBlocks)).toContain(editorContent)
   await expect(page.getByText('Article created.')).toBeVisible()
 
   const token = await page.evaluate(() => localStorage.getItem('article-app-session'))
@@ -51,6 +74,7 @@ test('creates, reads, updates, and deletes an article in SQLite', async ({ page,
 
   await page.goto(`/#/my-articles/${category}/${createdArticle.slug}`)
   await expect(page.getByRole('heading', { name: originalTitle })).toBeVisible()
+  await expect(page.getByText(editorContent, { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Edit article' }).click()
   await expect(page.getByRole('heading', { name: 'Edit article' })).toBeVisible()
   await page.getByLabel('Title').fill(updatedTitle)
@@ -65,6 +89,7 @@ test('creates, reads, updates, and deletes an article in SQLite', async ({ page,
   const updatedArticle = await updatedResponse.json()
   expect(updatedArticle.title).toBe(updatedTitle)
   expect(updatedArticle.summary).toBe(updatedSummary)
+  expect(updatedArticle.contentBlocks[0].contents[0].editorType).toBe(editorType)
   await expect(page.getByText('Article updated.')).toBeVisible()
 
   await page.goto(`/#/my-articles/${category}/${updatedArticle.slug}`)
@@ -89,4 +114,11 @@ test('creates, reads, updates, and deletes an article in SQLite', async ({ page,
   expect((await deleteResponse.json()).articles).not.toContainEqual(
     expect.objectContaining({ id: createdArticle.id }),
   )
-})
+}
+
+for (const { type: editorType, label } of editorTypes) {
+  test(
+    `creates, reads, updates, and deletes an article with ${label} in SQLite`,
+    async ({ page, request }) => runArticleCrud(page, request, editorType, label),
+  )
+}

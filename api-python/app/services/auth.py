@@ -2,6 +2,7 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
+from app.db import load_query
 from app.security import create_session_token, verify_password
 
 
@@ -16,7 +17,7 @@ def authenticate(
     connection: sqlite3.Connection, email: str, password: str
 ) -> AuthenticatedUser | None:
     user = connection.execute(
-        "SELECT id, email, password_hash FROM users WHERE email = ?",
+        load_query("auth_find_user_by_email.sql"),
         (email.strip().lower(),),
     ).fetchone()
     if user is None or not verify_password(password, user["password_hash"]):
@@ -27,7 +28,7 @@ def authenticate(
         timespec="milliseconds"
     ).replace("+00:00", "Z")
     connection.execute(
-        "INSERT INTO sessions (token, user_id, expiresAt) VALUES (?, ?, ?)",
+        load_query("auth_create_session.sql"),
         (token, user["id"], expires_at),
     )
     return AuthenticatedUser(user["id"], user["email"], token)
@@ -39,11 +40,7 @@ def get_active_user(
     if not token:
         return None
     session = connection.execute(
-        """
-        SELECT users.id, users.email, sessions.token, sessions.expiresAt
-        FROM sessions JOIN users ON users.id = sessions.user_id
-        WHERE sessions.token = ?
-        """,
+        load_query("auth_find_active_session.sql"),
         (token,),
     ).fetchone()
     if session is None:
@@ -51,6 +48,6 @@ def get_active_user(
 
     expires_at = datetime.fromisoformat(session["expiresAt"].replace("Z", "+00:00"))
     if expires_at <= datetime.now(timezone.utc):
-        connection.execute("DELETE FROM sessions WHERE token = ?", (token,))
+        connection.execute(load_query("auth_delete_session.sql"), (token,))
         return None
     return AuthenticatedUser(session["id"], session["email"], session["token"])

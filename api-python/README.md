@@ -5,6 +5,9 @@ routes and SQLite schema, and by default uses the Node backend's
 `api/data/articles.db` so either backend can read the same users, sessions, and
 articles.
 
+Both backends load the shared schema, migration scripts, and SQL queries from
+the repository's `database/` directory.
+
 ## Run locally
 
 From this directory:
