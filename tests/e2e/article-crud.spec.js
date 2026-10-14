@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { editorTypes } from './article-crud.data'
+import { contentBlockScenarios, editorTypes } from './article-crud.data'
 
 const fillEditorContent = async (page, editorType, content) => {
   if (editorType === 'custom') {
@@ -116,9 +116,93 @@ const runArticleCrud = async (page, request, editorType, label) => {
   )
 }
 
+const fillContentBlock = async (block, page, editorType, content) => {
+  if (editorType === 'custom') {
+    await block.getByPlaceholder('Start writing here...').fill(content)
+    return
+  }
+
+  if (editorType === 'markdown') {
+    await block.locator('.CodeMirror').click()
+    await page.keyboard.insertText(content)
+    return
+  }
+
+  const editor = editorType === 'tiptap'
+    ? block.locator('.ProseMirror')
+    : block.locator('[contenteditable="true"]')
+  await editor.fill(content)
+}
+
+const runMultipleContentBlocks = async (page, scenario) => {
+  const uniqueId = Date.now().toString()
+  const category = `playwright-blocks-${uniqueId}`
+  const title = `Playwright content blocks ${uniqueId}`
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Open account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Log in' }).click()
+
+  const loginDialog = page.getByRole('dialog')
+  await loginDialog.getByLabel('Email').fill('demo@example.com')
+  await loginDialog.getByLabel('Password').fill('password123')
+  const loginResponse = page.waitForResponse((response) =>
+    response.url().endsWith('/api/auth/login') && response.request().method() === 'POST',
+  )
+  await loginDialog.getByRole('button', { name: 'Sign in' }).click()
+  expect((await loginResponse).ok()).toBeTruthy()
+
+  await page.getByRole('button', { name: 'New article' }).click()
+  await page.getByLabel('Category ID').fill(category)
+  await page.getByLabel('Title').fill(title)
+
+  for (const [index, contentBlock] of scenario.blocks.entries()) {
+    if (index > 0) {
+      await page.getByRole('button', { name: 'Add content block' }).click()
+    }
+
+    const block = page.getByText(`Block ${index + 1}`, { exact: true }).locator('xpath=../..')
+    await block.getByRole('combobox').click()
+    await page.getByRole('option', { name: contentBlock.label, exact: true }).click()
+    await fillContentBlock(block, page, contentBlock.type, contentBlock.content)
+  }
+
+  const createResponse = page.waitForResponse((response) =>
+    response.url().endsWith('/api/articles') && response.request().method() === 'POST',
+  )
+  await page.getByRole('button', { name: 'Create article' }).click()
+  const createdResponse = await createResponse
+  expect(createdResponse.status()).toBe(201)
+  const createdArticle = await createdResponse.json()
+  const savedBlocks = Object.values(createdArticle.contentBlocks).sort((left, right) => left.order - right.order)
+
+  expect(savedBlocks).toHaveLength(scenario.blocks.length)
+  for (const [index, contentBlock] of scenario.blocks.entries()) {
+    expect(savedBlocks[index].contents[0].editorType).toBe(contentBlock.type)
+    expect(JSON.stringify(savedBlocks[index])).toContain(contentBlock.content)
+  }
+
+  await page.goto(`/#/my-articles/${category}/${createdArticle.slug}`)
+  await expect(page.getByRole('heading', { name: title })).toBeVisible()
+  for (const contentBlock of scenario.blocks) {
+    await expect(page.getByText(contentBlock.content, { exact: true })).toBeVisible()
+  }
+
+  await page.getByRole('button', { name: 'Edit article' }).click()
+  await page.getByRole('button', { name: 'Delete article' }).click()
+  await expect(page.getByText('Article deleted.')).toBeVisible()
+}
+
 for (const { type: editorType, label } of editorTypes) {
   test(
     `creates, reads, updates, and deletes an article with ${label} in SQLite`,
     async ({ page, request }) => runArticleCrud(page, request, editorType, label),
+  )
+}
+
+for (const scenario of contentBlockScenarios) {
+  test(
+    `creates and reads ${scenario.name} in SQLite`,
+    async ({ page }) => runMultipleContentBlocks(page, scenario),
   )
 }
