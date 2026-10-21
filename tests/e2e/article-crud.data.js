@@ -19,7 +19,7 @@ export const contentBlockScenarios = [
       { type: 'tiptap', label: 'Tiptap', content: 'First mixed Tiptap block' },
       { type: 'custom', label: 'Custom', content: 'Second mixed Custom block' },
       { type: 'lexical', label: 'Lexical', content: 'Third mixed Lexical block' },
-      { type: 'markdown', label: 'Markdown', content: '###Fourth mixed Markdown block' },
+      { type: 'markdown', label: 'Markdown', content: '### Fourth mixed Markdown block' },
     ],
   },
 ]
