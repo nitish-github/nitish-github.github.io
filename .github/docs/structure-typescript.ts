@@ -1,14 +1,25 @@
-export type ArticleType = 'article' | 'question' | 'quote';
-export type ContentType =
-  | 'text'
-  | 'markdown'
-  | 'embed'
-  | 'image'
-  | 'code'
-  | 'tiptap'
-  | 'lexical';
+export enum ArticleType {
+  Article = 'article',
+  Question = 'question',
+  Quote = 'quote',
+}
 
-export type EditorType = 'markdown' | 'text' | 'embed' | 'tiptap' | 'lexical';
+export enum ContentType {
+  Text = 'text',
+  Markdown = 'markdown',
+  Embed = 'embed',
+  Image = 'image',
+  Code = 'code',
+  Tiptap = 'tiptap',
+  Lexical = 'lexical',
+}
+
+export enum EmbedType {
+  YouTube = 'youtube',
+  Link = 'link',
+  Internal = 'internal',
+  Custom = 'custom',
+}
 
 export interface User {
   userId: string;
@@ -29,7 +40,6 @@ export interface OwnershipInfo {
 export interface ContentVersion {
   versionId: string;
   updatedAt: number;
-  editor: EditorType;
   content: string;
 }
 
@@ -45,23 +55,22 @@ export interface BaseContent {
 }
 
 export interface TextContent extends BaseContent {
-  type: 'text';
+  type: ContentType.Text;
 }
 
 export interface MarkdownContent extends BaseContent {
-  type: 'markdown';
+  type: ContentType.Markdown;
   frontMatter?: Record<string, unknown>;
 }
 
 export interface EmbedContent extends BaseContent {
-  type: 'embed';
+  type: ContentType.Embed;
   articleId?: string;
   sourceUrl?: string;
-  embedType?: 'youtube' | 'link' | 'internal' | 'custom';
 }
 
 export interface ImageContent extends BaseContent {
-  type: 'image';
+  type: ContentType.Image;
   src: string;
   altText?: string;
   width?: number;
@@ -69,18 +78,18 @@ export interface ImageContent extends BaseContent {
 }
 
 export interface CodeContent extends BaseContent {
-  type: 'code';
+  type: ContentType.Code;
   language?: string;
   lines?: number;
 }
 
 export interface TiptapContent extends BaseContent {
-  type: 'tiptap';
+  type: ContentType.Tiptap;
   json?: Record<string, unknown>;
 }
 
 export interface LexicalContent extends BaseContent {
-  type: 'lexical';
+  type: ContentType.Lexical;
   json?: Record<string, unknown>;
 }
 
@@ -110,15 +119,15 @@ export interface ArticleBase {
 }
 
 export interface QuestionArticle extends ArticleBase {
-  type: 'question';
+  type: ArticleType.Question;
 }
 
 export interface QuoteArticle extends ArticleBase {
-  type: 'quote';
+  type: ArticleType.Quote;
 }
 
 export interface StandardArticle extends ArticleBase {
-  type: 'article';
+  type: ArticleType.Article;
 }
 
 export type Article = StandardArticle | QuestionArticle | QuoteArticle;
@@ -126,37 +135,4 @@ export type Article = StandardArticle | QuestionArticle | QuoteArticle;
 export interface ArticleValidationResult {
   isValid: boolean;
   errors: string[];
-}
-
-export function validateArticle(article: Article): ArticleValidationResult {
-  const errors: string[] = [];
-
-  if (!article.title.trim()) {
-    errors.push('Article title is required.');
-  }
-
-  if (!article.slug.trim()) {
-    errors.push('Article slug is required.');
-  }
-
-  if (!article.authors || article.authors.length === 0) {
-    errors.push('At least one author is required.');
-  }
-
-  if (!article.structure || article.structure.length === 0) {
-    errors.push('Article structure cannot be empty.');
-  }
-
-  if (article.type === 'question' && article.structure.length < 2) {
-    errors.push('Question articles must include at least two content blocks.');
-  }
-
-  if (article.type === 'quote' && article.structure.length !== 1) {
-    errors.push('Quote articles must contain exactly one content block.');
-  }
-
-  return {
-    isValid: errors.length === 0,
-    errors,
-  };
 }
