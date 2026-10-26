@@ -12,7 +12,11 @@ and related shared editor wiring.
   content.
 - Keep editor output and reader input aligned, including supported custom
   nodes such as images.
-- Preserve the `EditorType` and article content-block contracts.
+- Treat `ContentType.Lexical` as the Lexical content variant in the documented
+  structure model; it may carry optional JSON, while content and history are
+  defined on the base content item. Do not introduce a separate `EditorType`.
+- Verify the runtime serialization contract against `src/types/article.ts`
+  before changing persisted data.
 
 ## Constraints
 
@@ -23,7 +27,8 @@ and related shared editor wiring.
 
 ## Workflow
 
-1. Inspect the Lexical editor, reader, and shared content conversion code.
+1. Inspect the Lexical editor, reader, shared content conversion code, and
+   `.github/docs/structure.md` when the article structure is involved.
 2. Make a focused change that preserves existing saved content.
 3. Run the frontend lint/build checks for code changes and report results.
 

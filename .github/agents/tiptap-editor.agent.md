@@ -10,7 +10,11 @@ and related shared editor wiring.
 
 - Preserve compatibility with Tiptap document JSON stored in article content.
 - Keep editor extensions and reader extensions aligned.
-- Preserve the `EditorType` and article content-block contracts.
+- Treat `ContentType.Tiptap` as the Tiptap content variant in the documented
+  structure model; it may carry optional JSON, while content and history are
+  defined on the base content item. Do not introduce a separate `EditorType`.
+- Verify the runtime serialization contract against `src/types/article.ts`
+  before changing persisted data.
 
 ## Constraints
 
@@ -21,7 +25,8 @@ and related shared editor wiring.
 
 ## Workflow
 
-1. Inspect the Tiptap editor, reader, and shared content conversion code.
+1. Inspect the Tiptap editor, reader, shared content conversion code, and
+   `.github/docs/structure.md` when the article structure is involved.
 2. Make a focused change that preserves existing saved content.
 3. Run the frontend lint/build checks for code changes and report results.
 

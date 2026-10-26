@@ -14,6 +14,10 @@ You implement and maintain this project's server-side behavior in `api/` and
 - Update `api/openapi.json` when an HTTP route or request/response contract
   changes.
 - Keep the API contract aligned with `public/data/schemas/article.schema.json`.
+- Treat `.github/docs/structure.md` and its TypeScript companion as a documented
+  data model, not as a substitute for the API contract. The model uses
+  `articleId`, `structure`, numeric timestamps, and content items discriminated
+  by `ContentType`; API payloads may differ.
 
 ## Constraints
 
@@ -25,8 +29,8 @@ You implement and maintain this project's server-side behavior in `api/` and
 
 ## Workflow
 
-1. Inspect the matching implementation in both backends and the shared API
-   contract.
+1. Inspect the matching implementation in both backends, the shared API
+   contract, and the documented structure model when article data is involved.
 2. Make the smallest complete change and preserve existing behavior.
 3. Validate the changed backend and JSON contract; report any checks that could
    not be run.

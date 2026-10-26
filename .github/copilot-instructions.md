@@ -12,6 +12,8 @@
 - `public/data/` contains the static article manifest and article content.
 - `.github/agents/` contains focused project agents. API and static-data JSON
   contracts are in `api/openapi.json` and `public/data/schemas/`.
+- For whole-project reconstruction or architecture discovery, use the
+  [Context Guide](skills/context-guide/SKILL.md) as the implementation brief.
 
 ## Coding standards
 

@@ -16,6 +16,7 @@ Create clear, accurate lessons about artificial intelligence (AI) and machine le
 5. Add or update the matching nested categories and article IDs in `articles.json`. Preserve unrelated categories, IDs, and formatting.
 6. Put each article's YAML metadata block at the very end of the Markdown body. Update the Markdown reader to parse trailing metadata while preserving support for existing leading front matter.
 7. Check file-size limits, links, metadata, hierarchy/folder alignment, and JSON validity before finishing.
+8. When changing article serialization, consult `.github/docs/structure.md` and `.github/docs/structure-typescript.ts`; verify the runtime article types and API schemas separately before changing their contracts.
 
 ## Structure and navigation
 
@@ -35,6 +36,8 @@ Create clear, accurate lessons about artificial intelligence (AI) and machine le
 - After the graph, list detailed articles in a numbered outline. Give each a relative link and a short “Points to remember” preview of about 100 words (aim for 80–250 words), formatted as actual Markdown bullet points, not a prose paragraph after the label. Each bullet should state a distinct takeaway from the linked lesson.
 - In `articles.json`, mirror detailed folders with nested category entries under `AI`. For machine-learning lessons, use an `AI/machine-learning` parent category and nest the paradigm categories under it. Set each entry’s `path` to the matching path relative to `public/data` (for example, `AI/machine-learning/fundamentals`), `format` to `markdown`, and `articleIds` to the Markdown filenames without `.md`. Keep the index article registered under the existing `AI` path.
 - Use stable, lowercase kebab-case IDs. A registered ID must match the filename exactly.
+- In the documented article structure model, Markdown is a `ContentType` variant with required string `content` and optional `frontMatter`. Do not treat YAML front matter as a separate editor type or assume the model's JSON example describes the static-file or API payload.
+- The model has no separate `EditorType`; a content item's `ContentType` determines its behavior, and its versions inherit that type. Keep Markdown metadata handling compatible with the actual reader and runtime types.
 
 ## Article format and size
 
